@@ -39,10 +39,19 @@
                 <!-- PDV -->
                 <a
                     href="/pdv"
-                    class="app-navbar-link {% if request.url.path.startswith('/pdv') %}active{% endif %}"
+                    class="app-navbar-link {% if request.url.path.startswith('/pdv') and not request.url.path.startswith('/pdv/historico') and not request.url.path.startswith('/pdv/venda') %}active{% endif %}"
                 >
                     <span class="app-navbar-icon">▣</span>
                     PDV
+                </a>
+
+                <!-- HISTÓRICO DE VENDAS -->
+                <a
+                    href="/pdv/historico"
+                    class="app-navbar-link {% if request.url.path.startswith('/pdv/historico') or request.url.path.startswith('/pdv/venda') %}active{% endif %}"
+                >
+                    <span class="app-navbar-icon">◷</span>
+                    Histórico
                 </a>
 
                 <!-- PRODUTOS -->
