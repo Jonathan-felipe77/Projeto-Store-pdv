@@ -8,6 +8,7 @@
 
     <script src="https://cdn.tailwindcss.com"></script>
 
+    <link rel="stylesheet" href="/static/css/navbar.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
@@ -25,32 +26,12 @@
         button, input, select { font: inherit; }
         button { cursor: pointer; }
 
-        /* Barra administrativa compacta, como a referência enviada. */
-        .barra-admin {
-            position: sticky; top: 0; z-index: 100; width: 100%; min-height: 68px;
-            display: flex; align-items: center; justify-content: center; padding: 0 22px;
-            color: #aaa; background: rgba(7,7,7,.98); border-bottom: 1px solid #202020;
+        .catalog-main {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 28px 20px 90px;
         }
-        .barra-admin-inner {
-            width: 100%; max-width: 1540px; display: flex; align-items: center; gap: 7px;
-            overflow-x: auto; scrollbar-width: none;
-        }
-        .barra-admin-inner::-webkit-scrollbar { display: none; }
-        .barra-admin a {
-            position: relative; flex: 0 0 auto; min-height: 46px; padding: 0 14px;
-            display: inline-flex; align-items: center; justify-content: center; gap: 9px;
-            color: #aaa; border-radius: 8px 8px 0 0; font-size: 14px; font-weight: 750;
-            white-space: nowrap; transition: color .2s, background .2s;
-        }
-        .barra-admin a:hover { color: #f5f5f5; background: #151515; }
-        .barra-admin a.ativo { color: #c8ff1a; background: #111; }
-        .barra-admin a.ativo::after {
-            content: ""; position: absolute; left: 11px; right: 11px; bottom: 0; height: 3px;
-            border-radius: 5px; background: #c8ff1a;
-        }
-        .admin-icone { width: 16px; text-align: center; font-size: 15px; }
-
-        .catalog-main { width: 100%; max-width: 1920px; margin: 0 auto; padding: 28px 22px 90px; }
         .catalog-heading {
             display: flex; justify-content: space-between; align-items: end; gap: 20px;
             padding: 8px 0 23px; margin-bottom: 22px; border-bottom: 1px solid #292929;
@@ -158,14 +139,14 @@
         .empty-state h2 { font-size: 22px; font-weight: 800; margin: 16px 0 8px; }
         .empty-state p { color: #969696; font-size: 13px; margin: 0 0 24px; }
         .empty-state-icon { width: 66px; height: 66px; display: grid; place-items: center; margin: 0 auto; border: 1px solid #333; background: #202020; font-size: 30px; }
-        .btn:focus-visible, .barra-admin a:focus-visible, .favorite-btn:focus-visible { outline: 2px solid #c8ff1a; outline-offset: 3px; }
+        .btn:focus-visible, a:focus-visible, .favorite-btn:focus-visible { outline: 2px solid #c8ff1a; outline-offset: 3px; }
 
         @media (max-width: 1250px) {
             .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px 26px; }
             .image-container { max-height: 430px; }
         }
         @media (max-width: 850px) {
-            .catalog-main { padding: 24px 16px 70px; }
+            .catalog-main { max-width: 100%; padding: 24px 16px 70px; }
             .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 16px; }
             .image-container { aspect-ratio: .86; }
             .product-name { font-size: 14px; min-height: 39px; }
@@ -173,10 +154,7 @@
             .product-installments { font-size: 11px; }
         }
         @media (max-width: 600px) {
-            .barra-admin { min-height: 58px; justify-content: flex-start; padding: 0 7px; }
-            .barra-admin-inner { gap: 2px; }
-            .barra-admin a { min-height: 43px; padding: 0 10px; gap: 6px; font-size: 12px; }
-            .catalog-heading { align-items: flex-start; flex-direction: column; gap: 15px; }
+.catalog-heading { align-items: flex-start; flex-direction: column; gap: 15px; }
             .btn-new { min-height: 42px; padding: 0 15px; }
             .filters-form { grid-template-columns: 1fr; }
             .btn-search { width: 100%; }
@@ -199,17 +177,7 @@
 
 <body>
 
-<nav class="barra-admin" aria-label="Navegação administrativa">
-    <div class="barra-admin-inner">
-        <a href="/dashboard" class="{% if request.url.path.startswith('/dashboard') %}ativo{% endif %}"><span class="admin-icone" aria-hidden="true">⌂</span>Dashboard</a>
-        <a href="/pdv/" class="{% if request.url.path.startswith('/pdv') %}ativo{% endif %}"><span class="admin-icone" aria-hidden="true">▣</span>PDV</a>
-        <a href="/produtos/" class="{% if request.url.path.startswith('/produtos') %}ativo{% endif %}"><span class="admin-icone" aria-hidden="true">▫</span>Produtos</a>
-        <a href="/categorias" class="{% if request.url.path.startswith('/categorias') %}ativo{% endif %}"><span class="admin-icone" aria-hidden="true">◫</span>Categorias</a>
-        <a href="/clientes" class="{% if request.url.path.startswith('/clientes') %}ativo{% endif %}"><span class="admin-icone" aria-hidden="true">♟</span>Clientes</a>
-        <a href="/movimentacoes" class="{% if request.url.path.startswith('/movimentacoes') %}ativo{% endif %}"><span class="admin-icone" aria-hidden="true">↕</span>Estoque</a>
-        <a href="/usuarios" class="{% if request.url.path.startswith('/usuarios') %}ativo{% endif %}"><span class="admin-icone" aria-hidden="true">♟</span>Usuários</a>
-    </div>
-</nav>
+{% include "shared/navbar.html" %}
 
 <main class="catalog-main">
 
