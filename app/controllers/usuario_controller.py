@@ -82,7 +82,7 @@ def criar_usuario(
             context={
                 "usuario": admin,
                 "editando": None,
-                "erro": "Este e-mail já está cadastrado.",
+                "erro": "Este e-mail já está sendo usado por outra conta. Informe outro endereço.",
                 # devolve os valores para não limpar o formulário
                 "valores": {"nome": nome, "email": email, "role": role}
             },
@@ -97,7 +97,7 @@ def criar_usuario(
             context={
                 "usuario": admin,
                 "editando": None,
-                "erro": "Perfil de acesso inválido.",
+                "erro": "Selecione um perfil de acesso válido.",
                 "valores": {"nome": nome, "email": email, "role": role}
             },
             status_code=400
@@ -173,7 +173,7 @@ def editar_usuario(
             context={
                 "usuario": admin,
                 "editando": editando,
-                "erro": "Este e-mail já está em uso por outro usuário.",
+                "erro": "Este e-mail já está sendo usado por outra conta. Informe outro endereço.",
             },
             status_code=400
         )
@@ -185,7 +185,7 @@ def editar_usuario(
             context={
                 "usuario": admin,
                 "editando": editando,
-                "erro": "Perfil de acesso inválido.",
+                "erro": "Selecione um perfil de acesso válido.",
             },
             status_code=400
         )

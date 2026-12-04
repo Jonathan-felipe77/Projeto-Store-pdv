@@ -300,9 +300,9 @@
 
         <article class="product-card">
             <div class="image-container">
-                {% if produto.imagem_path %}
+                {% if produto.imagem_url %}
                     <img
-                        src="/static/{{ produto.imagem_path }}"
+                        src="{{ produto.imagem_url }}"
                         alt="{{ produto.nome }}"
                         class="product-image"
                         loading="lazy"

@@ -17,7 +17,7 @@
     <header class="success">
         <div class="check" aria-hidden="true">✓</div>
         <h1>Venda finalizada!</h1>
-        <p class="sub">Venda #{{ venda.id }} registrada com sucesso.</p>
+        <p class="sub">Venda #{{ venda.id }} concluída com sucesso. Obrigado!</p>
     </header>
     <div class="card">
         <section class="section">
@@ -35,7 +35,7 @@
                 <tr><td>{{ item.produto_nome }}</td><td>{{ item.quantidade }}</td><td>R$ {{ '%.2f'|format(item.preco_unitario)|replace('.', ',') }}</td><td>R$ {{ '%.2f'|format(item.subtotal)|replace('.', ',') }}</td></tr>
                 {% endfor %}
             </tbody></table>
-            {% else %}<p class="note">Nenhum item foi encontrado para esta venda.</p>{% endif %}
+            {% else %}<p class="note">Não há itens disponíveis para exibir neste comprovante.</p>{% endif %}
         </section>
         <section class="section">
             <h2>Resumo financeiro</h2>
@@ -49,7 +49,7 @@
                 {% for pagamento in venda.pagamentos %}
                 <div class="payment"><span class="method">{{ pagamento.forma_pagamento|replace('_', ' ') }}</span><span class="payment-value">R$ {{ '%.2f'|format(pagamento.valor)|replace('.', ',') }}</span></div>
                 {% endfor %}
-            {% else %}<p class="note">Nenhum pagamento registrado (venda com desconto integral).</p>{% endif %}
+            {% else %}<p class="note">Venda com desconto integral. Nenhum pagamento foi necessário.</p>{% endif %}
         </section>
         {% if venda.observacao %}<section class="section"><h2>Observação</h2><p class="note">{{ venda.observacao }}</p></section>{% endif %}
     </div>

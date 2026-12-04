@@ -180,7 +180,7 @@ async def criar_produto(
                 "usuario": admin,
                 "editando": None,
                 "categorias": categorias,
-                "erro": "Já existe um produto com este nome.",
+                "erro": "Já existe um produto com esse nome. Escolha outro nome para continuar.",
                 "valores": {
                     "nome": nome,
                     "preco": preco,
@@ -213,7 +213,7 @@ async def criar_produto(
                     "usuario": admin,
                     "editando": None,
                     "categorias": categorias,
-                    "erro": "A categoria selecionada não existe.",
+                    "erro": "A categoria escolhida não está disponível. Atualize a página e selecione outra opção.",
                     "valores": {
                         "nome": nome,
                         "preco": preco,
@@ -413,7 +413,7 @@ async def editar_produto(
                 "usuario": admin,
                 "editando": produto,
                 "categorias": categorias,
-                "erro": "Já existe outro produto com este nome."
+                "erro": "Já existe um produto com esse nome. Escolha outro nome para continuar."
             },
             status_code=400
         )
@@ -440,7 +440,7 @@ async def editar_produto(
                     "usuario": admin,
                     "editando": produto,
                     "categorias": categorias,
-                    "erro": "A categoria selecionada não existe."
+                    "erro": "A categoria escolhida não está disponível. Atualize a página e selecione outra opção."
                 },
                 status_code=400
             )

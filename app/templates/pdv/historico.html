@@ -2,6 +2,9 @@
 <!DOCTYPE html>
 <html lang="pt-br">
 
+<!DOCTYPE html>
+<html lang="pt-br">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -339,6 +342,48 @@
             font-size: 14px;
         }
 
+        /* FORMAS DE PAGAMENTO — HISTÓRICO DE VENDAS */
+
+        .pagamentos-lista {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 6px;
+            min-width: 145px;
+        }
+
+        .pagamento-item {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            line-height: 1.4;
+        }
+
+        .pagamento-forma {
+            display: inline-block;
+            padding: 4px 7px;
+            border: 1px solid #3a4620;
+            border-radius: 5px;
+            background: rgba(200, 255, 26, .07);
+            color: #d9ff4d;
+            font-size: 10px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .pagamento-valor {
+            color: #d5d5d5;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .pagamento-ausente {
+            color: #888;
+            font-size: 11px;
+        }
+
         /* OPERADOR */
 
         .operador {
@@ -463,7 +508,7 @@
                 <h1>Histórico de vendas</h1>
 
                 <p>
-                    Confira todas as vendas realizadas no sistema.
+                    Consulte as vendas registradas, confira os detalhes e acompanhe o histórico da loja.
                 </p>
 
                 <div class="titulo-linha"></div>
@@ -525,6 +570,7 @@
                             <th>Cliente</th>
                             <th>Itens</th>
                             <th>Desconto</th>
+                            <th>Forma de pagamento</th>
                             <th>Total</th>
                             <th>Operador</th>
                         </tr>
@@ -609,6 +655,33 @@
 
                             </td>
 
+                            <!-- FORMA DE PAGAMENTO -->
+
+                            <td>
+                                {% if v.pagamentos %}
+                                    {% set nomes_formas = {
+                                        'dinheiro': 'Dinheiro',
+                                        'pix': 'PIX',
+                                        'debito': 'Cartão de débito',
+                                        'credito': 'Cartão de crédito'
+                                    } %}
+                                    <div class="pagamentos-lista">
+                                        {% for pagamento in v.pagamentos %}
+                                            <div class="pagamento-item">
+                                                <span class="pagamento-forma">
+                                                    {{ nomes_formas.get(pagamento.forma_pagamento|lower, pagamento.forma_pagamento|replace('_', ' ')|title) }}
+                                                </span>
+                                                <span class="pagamento-valor">
+                                                    R$ {{ "%.2f"|format(pagamento.valor)|replace('.', ',') }}
+                                                </span>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                {% else %}
+                                    <span class="pagamento-ausente">Não registrado</span>
+                                {% endif %}
+                            </td>
+
                             <!-- TOTAL -->
 
                             <td class="total">
@@ -635,14 +708,14 @@
 
                         <tr>
 
-                            <td colspan="7" class="nenhuma-venda">
+                            <td colspan="8" class="nenhuma-venda">
 
                                 <div class="nenhuma-icone">
                                     $
                                 </div>
 
                                 <span>
-                                    Nenhuma venda encontrada
+                                    Não encontramos vendas para exibir
                                 </span>
 
                                 <small>

@@ -273,7 +273,7 @@
         <header class="success">
             <div class="check" aria-hidden="true">✓</div>
             <h1>Venda finalizada!</h1>
-            <p class="sub">Venda #{{ venda.id }} registrada com sucesso.</p>
+            <p class="sub">Venda #{{ venda.id }} concluída com sucesso. Obrigado!</p>
         </header>
 
         <div class="card">
@@ -312,7 +312,7 @@
                     </tbody>
                 </table>
                 {% else %}
-                <p class="note">Nenhum item foi encontrado para esta venda.</p>
+                <p class="note">Não há itens disponíveis para exibir neste comprovante.</p>
                 {% endif %}
             </section>
 
@@ -336,7 +336,7 @@
                 </div>
                 {% endfor %}
                 {% else %}
-                <p class="note">Nenhum pagamento registrado.</p>
+                <p class="note">Não há pagamentos registrados para esta venda.</p>
                 {% endif %}
             </section>
 

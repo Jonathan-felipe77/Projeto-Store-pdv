@@ -195,19 +195,19 @@ def registrar_movimentacao(
         TipoMovimentacao.SAIDA
     ):
         return retornar_erro(
-            "Tipo de movimentação inválido."
+            "Selecione um tipo de movimentação válido."
         )
 
     # Validar quantidade
     if quantidade <= 0:
         return retornar_erro(
-            "A quantidade deve ser maior que zero."
+            "Informe uma quantidade maior que zero."
         )
 
     # Validar preço
     if preco_unitario < 0:
         return retornar_erro(
-            "O preço unitário não pode ser negativo."
+            "O preço unitário não pode ser menor que zero. Confira o valor informado."
         )
 
     # Buscar produto
@@ -220,13 +220,13 @@ def registrar_movimentacao(
 
     if not produto:
         return retornar_erro(
-            "Produto não encontrado.",
+            "Não encontramos o produto selecionado. Atualize a página e tente novamente.",
             status_code=404
         )
 
     if not produto.ativo:
         return retornar_erro(
-            "Este produto está desativado."
+            "Este produto está desativado e não pode receber movimentações."
         )
 
     estoque_atual = produto.estoque_atual or 0
@@ -237,7 +237,7 @@ def registrar_movimentacao(
         and quantidade > estoque_atual
     ):
         return retornar_erro(
-            f"Estoque insuficiente. Disponível: {estoque_atual} unidade(s)."
+            f"Não há estoque suficiente. Quantidade disponível: {estoque_atual} unidade(s)."
         )
 
     # Atualizar quantidade
@@ -267,7 +267,7 @@ def registrar_movimentacao(
         db.rollback()
 
         return retornar_erro(
-            "Não foi possível registrar a movimentação. Verifique os dados e tente novamente.",
+            "Não foi possível registrar a movimentação. Confira os dados informados e tente novamente.",
             status_code=500
         )
 

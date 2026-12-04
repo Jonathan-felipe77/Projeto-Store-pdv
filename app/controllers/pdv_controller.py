@@ -4,7 +4,7 @@ from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from fastapi import APIRouter, Depends, Form, Request
 from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from app.auth import get_usuario_logado
 from app.database import get_db
@@ -161,6 +161,8 @@ def finalizar_venda(
             preco = dinheiro(produto.preco or 0)
         except ValueError:
             return redirecionar_erro("produto_inexistente")
+        if preco <= 0:
+            return redirecionar_erro("preco", produto.nome)
         subtotal_item = (preco * quantidade).quantize(CENTAVO, rounding=ROUND_HALF_UP)
         tamanho = str(item.get("tamanho") or "Único").strip() or "Único"
         nome_item = produto.nome
@@ -290,7 +292,13 @@ def historico(
     db: Session = Depends(get_db),
     usuario=Depends(get_usuario_logado),
 ):
-    vendas = db.query(Venda).order_by(Venda.id.desc()).limit(100).all()
+    vendas = (
+        db.query(Venda)
+        .options(selectinload(Venda.pagamentos))
+        .order_by(Venda.id.desc())
+        .limit(100)
+        .all()
+    )
     return templates.TemplateResponse(
         request=request,
         name="pdv/historico.html",

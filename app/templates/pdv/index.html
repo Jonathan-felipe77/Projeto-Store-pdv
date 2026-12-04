@@ -50,20 +50,21 @@
   <main>
     {% set erro = request.query_params.get('erro') %}
     {% if erro %}<div class="alerta">
-      {% if erro == 'vazio' %}Carrinho vazio. Adicione produtos antes de finalizar.
-      {% elif erro == 'estoque' %}Estoque insuficiente para: {{ request.query_params.get('produto', '') }}
-      {% elif erro == 'quantidade' %}Quantidade inválida.
-      {% elif erro == 'pagamento_total' %}A soma dos pagamentos precisa ser igual ao total da venda.
-      {% elif erro == 'pagamento_invalido' %}Confira as formas de pagamento selecionadas.
-      {% elif erro == 'pagamento_valor' %}Confira os valores informados para o pagamento.
-      {% elif erro == 'pagamentos_iguais' %}Confira as formas de pagamento selecionadas.
-      {% elif erro == 'desconto_invalido' %}O desconto informado é inválido. Confira o tipo e o valor.
-      {% elif erro == 'cliente_inexistente' %}O cliente selecionado não foi encontrado ou está inativo.
-      {% elif erro == 'produto_inexistente' %}Um dos produtos não foi encontrado ou está inativo.
-      {% elif erro == 'item_invalido' %}Um dos itens do carrinho possui dados inválidos.
-      {% elif erro == 'json' %}Não foi possível ler os itens do carrinho. Tente novamente.
-      {% elif erro == 'salvar' %}Não foi possível salvar a venda. Confira os dados e tente novamente.
-      {% else %}Ocorreu um erro. Confira os dados e tente novamente.{% endif %}
+      {% if erro == 'vazio' %}Sua sacola está vazia. Adicione pelo menos um produto antes de concluir a venda.
+      {% elif erro == 'estoque' %}Estoque insuficiente para {{ request.query_params.get('produto', 'este produto') }}. Ajuste a quantidade e tente novamente.
+      {% elif erro == 'quantidade' %}A quantidade informada não é válida. Confira os itens e tente novamente.
+      {% elif erro == 'pagamento_total' %}O valor pago precisa ser igual ao total da venda. Ajuste os valores para continuar.
+      {% elif erro == 'pagamento_invalido' %}Selecione uma forma de pagamento válida para cada valor informado.
+      {% elif erro == 'pagamento_valor' %}Confira os valores dos pagamentos. Eles devem ser maiores que zero e não podem ultrapassar o total.
+      {% elif erro == 'pagamentos_iguais' %}As duas formas de pagamento precisam ser diferentes. Escolha outra opção para o segundo pagamento.
+      {% elif erro == 'desconto_invalido' %}O desconto não é válido. Confira o tipo escolhido e informe um valor permitido.
+      {% elif erro == 'cliente_inexistente' %}O cliente selecionado não está disponível. Atualize a lista e escolha outro cliente.
+      {% elif erro == 'produto_inexistente' %}Um dos produtos da sacola não está mais disponível. Atualize a página e revise a venda.
+      {% elif erro == 'preco' %}O produto {{ request.query_params.get('produto', 'selecionado') }} está sem preço de venda. Cadastre um preço antes de concluir a venda.
+      {% elif erro == 'item_invalido' %}Não foi possível validar um dos itens da sacola. Remova-o e adicione o produto novamente.
+      {% elif erro == 'json' %}Não conseguimos carregar os itens da sacola. Atualize a página e monte a venda novamente.
+      {% elif erro == 'salvar' %}Não foi possível concluir a venda. Confira os produtos, o estoque e os pagamentos e tente novamente.
+      {% else %}Não foi possível concluir esta operação. Confira os dados e tente novamente.{% endif %}
     </div>{% endif %}
 
     <div class="migalhas"><a href="/pdv/">Início</a><span>›</span><strong id="categoria-atual">Todos os produtos</strong></div>
@@ -103,7 +104,7 @@
         <div class="produto-preco">R$ {{ '%.2f'|format(p.preco)|replace('.',',') }}</div><div class="produto-parcela">ou em até 3x sem juros</div>
         <button type="button" class="btn-adicionar" {% if p.estoque_atual == 0 %}disabled{% endif %} onclick="adicionarAoCarrinho(this.closest('.produto-card'))">{% if p.estoque_atual == 0 %}SEM ESTOQUE{% else %}ADICIONAR À SACOLA{% endif %}</button>
       </article>
-      {% endfor %}<div class="sem-resultados" id="sem-resultados">Nenhum produto encontrado para essa busca.</div>
+      {% endfor %}<div class="sem-resultados" id="sem-resultados">Não encontramos produtos com esse termo. Tente outra busca ou selecione outra categoria.</div>
     </section>
     <div class="atalhos-rodape"><a href="/pdv/historico">Histórico de vendas</a><a href="/clientes">Clientes</a><a href="/dashboard">Dashboard</a></div>
   </main>
@@ -113,16 +114,16 @@
   <aside class="carrinho-col" id="carrinho-col" aria-label="Carrinho de compras">
     <div class="carrinho-header"><span>🛍️ Sua sacola</span><button class="fechar-carrinho" type="button" aria-label="Fechar carrinho" onclick="fecharCarrinho()">×</button></div>
     <div class="cliente-section"><label for="select-cliente">Cliente</label><select class="cliente-select" id="select-cliente" onchange="atualizarCliente(this)"><option value="0" data-associado="false" data-desconto="0">Sem identificação (sem desconto)</option>{% for c in clientes %}<option value="{{ c.id }}" data-associado="{{ 'true' if c.is_associado else 'false' }}" data-desconto="{{ c.desconto_percentual or 0 }}">{{ c.nome }}{% if c.matricula %} ({{ c.matricula }}){% endif %}{% if c.is_associado %} — ASSOCIADO{% endif %}</option>{% endfor %}</select><div class="desconto-badge" id="badge-desconto" style="display:none"></div></div>
-    <div class="carrinho-itens" id="lista-carrinho"><div class="carrinho-vazio" id="msg-vazio"><span class="carrinho-vazio-icon">🛍️</span>Sua sacola está vazia.<br>Adicione produtos para continuar.</div></div>
+    <div class="carrinho-itens" id="lista-carrinho"><div class="carrinho-vazio" id="msg-vazio"><span class="carrinho-vazio-icon">🛍️</span>Sua sacola ainda está vazia.<br>Escolha os produtos para começar a venda.</div></div>
     <div class="carrinho-footer">
       <div class="desconto-manual" id="desconto-manual" style="display:none"><label for="tipo-desconto-manual">Desconto manual</label><div class="desconto-manual-controles"><select id="tipo-desconto-manual" aria-label="Tipo de desconto"><option value="percentual">%</option><option value="valor">R$</option></select><input type="number" id="valor-desconto-manual" min="0" max="100" step="0.01" value="0.00" inputmode="decimal" aria-label="Valor do desconto" placeholder="0,00"></div><div class="desconto-ajuda" id="desconto-ajuda">Informe a porcentagem de desconto, de 0 a 100.</div></div>
       <div class="totais" id="totais" style="display:none"><div class="total-linha"><span>Subtotal</span><span id="val-subtotal">R$ 0,00</span></div><div class="total-linha desconto" id="linha-desconto" style="display:none"><span id="label-desconto">Desconto</span><span id="val-desconto">− R$ 0,00</span></div><div class="total-linha final"><span>Total</span><span id="val-total">R$ 0,00</span></div></div>
-      <textarea class="obs-input" id="obs-input" rows="2" placeholder="Observação (opcional)..."></textarea>
+      <textarea class="obs-input" id="obs-input" rows="2" placeholder="Adicione uma observação para esta venda (opcional)..."></textarea>
       <form id="form-venda" action="/pdv/finalizar" method="post">
         <input type="hidden" name="carrinho_json" id="input-carrinho"><input type="hidden" name="cliente_id" id="input-cliente-id" value="0"><input type="hidden" name="observacao" id="input-obs">
         <input type="hidden" name="desconto_manual_tipo" id="input-desconto-manual-tipo" value="percentual"><input type="hidden" name="desconto_manual_valor" id="input-desconto-manual-valor" value="0.00">
         <input type="hidden" name="desconto_manual_aplicado_frontend" id="input-desconto-manual-aplicado" value="0.00"><input type="hidden" name="desconto_cliente_aplicado_frontend" id="input-desconto-cliente-aplicado" value="0.00">
-        <div class="pagamento-section" id="pagamento-section" style="display:none"><div class="pagamento-titulo"><span>💳 Pagamento</span><span id="status-pagamento">Informe o valor</span></div>
+        <div class="pagamento-section" id="pagamento-section" style="display:none"><div class="pagamento-titulo"><span>💳 Pagamento</span><span id="status-pagamento">Informe o valor recebido</span></div>
           <div class="pagamento-grid"><div><label for="forma-pagamento-1">1º pagamento</label><select id="forma-pagamento-1" name="forma_pagamento_1"><option value="dinheiro">Dinheiro</option><option value="pix">PIX</option><option value="debito">Débito</option><option value="credito">Crédito</option></select></div><div><label for="valor-pagamento-1">Valor (R$)</label><input id="valor-pagamento-1" name="valor_pagamento_1" type="text" inputmode="decimal" autocomplete="off" value="0,00"></div></div>
           <div class="pagamento-segundo" id="pagamento-segundo"><div class="pagamento-grid"><div><label for="forma-pagamento-2">2º pagamento</label><select id="forma-pagamento-2" name="forma_pagamento_2"><option value="">Selecione</option><option value="dinheiro">Dinheiro</option><option value="pix">PIX</option><option value="debito">Débito</option><option value="credito">Crédito</option></select></div><div><label for="valor-pagamento-2">Valor (R$)</label><input id="valor-pagamento-2" name="valor_pagamento_2" type="text" inputmode="decimal" autocomplete="off" value="0,00"></div></div></div>
           <button class="pagamento-toggle" id="btn-segundo-pagamento" type="button" onclick="alternarSegundoPagamento()">+ Usar segundo pagamento</button>
@@ -165,7 +166,7 @@
       const tamanho=seletor ? seletor.value : 'Único';
 
       if(seletor && !tamanho){
-        alert('Selecione o tamanho antes de adicionar o produto à sacola.');
+        alert('Escolha o tamanho do produto antes de adicioná-lo à sacola.');
         seletor.focus();
         return;
       }
@@ -176,7 +177,7 @@
         .reduce((s,item)=>s+item.quantidade,0);
 
       if(quantidadeTotalProduto>=estoque){
-        alert(`Estoque máximo atingido: ${estoque} unidade(s) desse produto.`);
+        alert(`Você atingiu o limite do estoque: há ${estoque} unidade(s) disponível(is) deste produto.`);
         return;
       }
 
@@ -211,7 +212,7 @@
           .filter(i=>i.produto_id===item.produto_id)
           .reduce((s,i)=>s+i.quantidade,0);
         if(quantidadeTotalProduto>=item.estoque_max){
-          alert(`Estoque máximo atingido: ${item.estoque_max} unidade(s) desse produto.`);
+          alert(`Você atingiu o limite do estoque: há ${item.estoque_max} unidade(s) disponível(is) deste produto.`);
           return;
         }
       }
@@ -370,16 +371,18 @@
       const totalCentavos=centavos(obterTotais().total);const valor1Centavos=centavos(lerValorMoeda('valor-pagamento-1'));const valor2Centavos=segundoPagamentoAtivo?centavos(lerValorMoeda('valor-pagamento-2')):0;const pagoCentavos=valor1Centavos+valor2Centavos;const diferenca=totalCentavos-pagoCentavos;
       document.getElementById('pagamento-total').textContent=formatoMoeda(totalCentavos/100);document.getElementById('pagamento-pago').textContent=formatoMoeda(pagoCentavos/100);
       const caixa=document.getElementById('pagamento-restante-box');const label=document.getElementById('pagamento-restante-label');const restante=document.getElementById('pagamento-restante');caixa.classList.remove('ok','pendente','erro');
-      if(diferenca===0){label.textContent='Situação';restante.textContent='OK';caixa.classList.add('ok');document.getElementById('status-pagamento').textContent='Pagamento completo';}else if(diferenca>0){label.textContent='Falta';restante.textContent=formatoMoeda(diferenca/100);caixa.classList.add('pendente');document.getElementById('status-pagamento').textContent='Informe o restante';}else{label.textContent='Excedente';restante.textContent=formatoMoeda(Math.abs(diferenca)/100);caixa.classList.add('erro');document.getElementById('status-pagamento').textContent='Valor acima do total';}
+      if(diferenca===0){label.textContent='Situação';restante.textContent='OK';caixa.classList.add('ok');document.getElementById('status-pagamento').textContent='Pagamento completo';}else if(diferenca>0){label.textContent='Restante';restante.textContent=formatoMoeda(diferenca/100);caixa.classList.add('pendente');document.getElementById('status-pagamento').textContent='Informe o valor restante';}else{label.textContent='Valor excedente';restante.textContent=formatoMoeda(Math.abs(diferenca)/100);caixa.classList.add('erro');document.getElementById('status-pagamento').textContent='Valor acima do total da venda';}
       const forma1=document.getElementById('forma-pagamento-1').value;const forma2=document.getElementById('forma-pagamento-2').value;const pagamento2Valido=totalCentavos===0?valor2Centavos===0:(!segundoPagamentoAtivo||(Boolean(forma2)&&valor2Centavos>0));const pagamento1Valido=totalCentavos===0?valor1Centavos===0:valor1Centavos>0;
-      document.getElementById('btn-finalizar').disabled=carrinho.length===0||diferenca!==0||!pagamento1Valido||!pagamento2Valido;
+      const formasIguais=segundoPagamentoAtivo&&valor2Centavos>0&&Boolean(forma2)&&forma1===forma2;
+      if(formasIguais){document.getElementById('status-pagamento').textContent='Escolha formas diferentes';}
+      document.getElementById('btn-finalizar').disabled=carrinho.length===0||diferenca!==0||!pagamento1Valido||!pagamento2Valido||formasIguais;
     }
 
     function finalizarVenda(){
-      if(!carrinho.length){alert('Adicione pelo menos um produto antes de finalizar.');return;}
+      if(!carrinho.length){alert('Adicione pelo menos um produto à sacola antes de concluir a venda.');return;}
       const dados=obterTotais();const totalCentavos=centavos(dados.total);const valor1Centavos=centavos(lerValorMoeda('valor-pagamento-1'));const valor2Centavos=segundoPagamentoAtivo?centavos(lerValorMoeda('valor-pagamento-2')):0;
-      if(valor1Centavos+valor2Centavos!==totalCentavos||(totalCentavos>0&&valor1Centavos<=0)){alert('A soma dos pagamentos precisa ser exatamente igual ao total da venda. Confira os valores.');atualizarResumoPagamentos();return;}
-      if(segundoPagamentoAtivo && totalCentavos>0){const forma2=document.getElementById('forma-pagamento-2').value;const forma1=document.getElementById('forma-pagamento-1').value;if(!forma2||valor2Centavos<=0){alert('Informe corretamente a forma e o valor do segundo pagamento.');return;}}
+      if(valor1Centavos+valor2Centavos!==totalCentavos||(totalCentavos>0&&valor1Centavos<=0)){alert('O valor pago precisa ser exatamente igual ao total da venda. Confira os valores informados.');atualizarResumoPagamentos();return;}
+      if(segundoPagamentoAtivo && totalCentavos>0){const forma2=document.getElementById('forma-pagamento-2').value;const forma1=document.getElementById('forma-pagamento-1').value;if(!forma2||valor2Centavos<=0){alert('Informe uma forma de pagamento e um valor válido para o segundo pagamento.');return;}if(forma1===forma2){alert('Escolha formas de pagamento diferentes para dividir o valor da venda.');return;}}
       document.getElementById('input-carrinho').value=JSON.stringify(carrinho.map(i=>({id:i.produto_id,nome:i.nome,preco:i.preco,quantidade:i.quantidade,tamanho:i.tamanho||'Único'})));
       document.getElementById('input-cliente-id').value=String(clienteAtual.id);document.getElementById('input-obs').value=document.getElementById('obs-input').value;
       document.getElementById('input-desconto-manual-tipo').value=dados.tipoManual;document.getElementById('input-desconto-manual-valor').value=dados.entradaManual.toFixed(2);document.getElementById('input-desconto-manual-aplicado').value=dados.descontoManualValor.toFixed(2);document.getElementById('input-desconto-cliente-aplicado').value=dados.descontoClienteValor.toFixed(2);

@@ -83,7 +83,7 @@ def criar_categoria(
                 "usuario": admin,
                 "editando": None,
                 "valores": {"nome": nome},
-                "erro": "Digite o nome da categoria."
+                "erro": "Informe um nome para a categoria antes de salvar."
             },
             status_code=400
         )
@@ -103,7 +103,7 @@ def criar_categoria(
                 "usuario": admin,
                 "editando": None,
                 "valores": {"nome": nome},
-                "erro": "Essa categoria já está cadastrada."
+                "erro": "Esta categoria já existe. Escolha outro nome para evitar duplicidade."
             },
             status_code=400
         )
@@ -171,7 +171,7 @@ def editar_categoria(
                 "usuario": admin,
                 "editando": categoria,
                 "valores": {"nome": nome},
-                "erro": "Digite o nome da categoria."
+                "erro": "Informe um nome para a categoria antes de salvar."
             },
             status_code=400
         )
@@ -194,7 +194,7 @@ def editar_categoria(
                 "usuario": admin,
                 "editando": categoria,
                 "valores": {"nome": nome},
-                "erro": "Já existe outra categoria com esse nome."
+                "erro": "Já existe uma categoria com esse nome. Escolha um nome diferente."
             },
             status_code=400
         )

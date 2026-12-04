@@ -50,7 +50,7 @@ def fazer_cadastro(
             name="auth/cadastro.html",
             context={
                 "request": request,
-                "erro": "Este e-mail já está cadastrado.",
+                "erro": "Este e-mail já possui uma conta. Acesse sua conta ou use outro endereço.",
             },
             status_code=400,
         )
@@ -90,7 +90,7 @@ def fazer_login(
             name="auth/login.html",
             context={
                 "request": request,
-                "erro": "Usuário ou senha incorretos.",
+                "erro": "Não foi possível entrar. Confira seu e-mail e sua senha e tente novamente.",
             },
             status_code=400,
         )
@@ -99,7 +99,7 @@ def fazer_login(
         return templates.TemplateResponse(
             request=request,
             name="auth/login.html",
-            context={"request": request, "erro": "Usuário inativo."},
+            context={"request": request, "erro": "Esta conta está desativada. Procure um administrador para recuperar o acesso."},
             status_code=403,
         )
 
