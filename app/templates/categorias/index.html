@@ -361,6 +361,27 @@
             text-decoration: underline;
         }
 
+        .delete-form {
+            display: inline;
+            margin: 0;
+        }
+
+        .btn-delete {
+            padding: 0;
+            border: none;
+            background: transparent;
+            color: #ff6464;
+            font-family: inherit;
+            font-size: 10px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-delete:hover {
+            color: #ff9292;
+            text-decoration: underline;
+        }
+
         /* Lista vazia */
 
         .empty {
@@ -484,6 +505,25 @@
             </div>
         {% endif %}
 
+        {% if request.query_params.get('excluido') == 'ok' %}
+            <div class="alert alert-success">
+                Categoria excluída com sucesso!
+            </div>
+        {% endif %}
+
+        {% if request.query_params.get('erro') == 'excluir_vinculo' %}
+            <div class="alert alert-error">
+                Não é possível excluir esta categoria porque existem produtos vinculados a ela.
+                Transfira os produtos para outra categoria ou remova os vínculos primeiro.
+            </div>
+        {% endif %}
+
+        {% if request.query_params.get('erro') == 'nao_encontrada' %}
+            <div class="alert alert-error">
+                A categoria solicitada não foi encontrada.
+            </div>
+        {% endif %}
+
         {% if request.query_params.get('erro') == 'vinculo' %}
             <div class="alert alert-error">
                 Não é possível desativar uma categoria que possui produtos vinculados.
@@ -583,6 +623,17 @@
                                                 {% else %}
                                                     ATIVAR
                                                 {% endif %}
+                                            </button>
+                                        </form>
+
+                                        <form
+                                            action="/categorias/{{ c.id }}/excluir"
+                                            method="post"
+                                            class="delete-form"
+                                            onsubmit="return confirm('Tem certeza que deseja excluir a categoria {{ c.nome|e }}? Esta ação não poderá ser desfeita.');"
+                                        >
+                                            <button type="submit" class="btn-delete">
+                                                EXCLUIR
                                             </button>
                                         </form>
                                     </div>

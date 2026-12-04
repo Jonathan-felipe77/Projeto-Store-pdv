@@ -1,5 +1,3 @@
-# app/controllers/categoria_controller.py
-
 from fastapi import APIRouter, Depends, Request, Form
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
@@ -7,15 +5,16 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models.categoria import Categoria
+from app.models.produto import Produto
 from app.auth import get_admin
 
 
-router = APIRouter(
-    prefix="/categorias",
-    tags=["Categorias"]
-)
-
+router = APIRouter(prefix="/categorias", tags=["Categorias"])
 templates = Jinja2Templates(directory="app/templates")
+
+
+def buscar_categoria(db: Session, categoria_id: int):
+    return db.query(Categoria).filter(Categoria.id == categoria_id).first()
 
 
 # ============================================================
@@ -28,11 +27,7 @@ def listar_categorias(
     db: Session = Depends(get_db),
     admin=Depends(get_admin)
 ):
-    categorias = (
-        db.query(Categoria)
-        .order_by(Categoria.nome)
-        .all()
-    )
+    categorias = db.query(Categoria).order_by(Categoria.nome).all()
 
     return templates.TemplateResponse(
         request,
@@ -60,7 +55,8 @@ def form_nova_categoria(
         {
             "request": request,
             "usuario": admin,
-            "categoria": None
+            "editando": None,
+            "valores": {}
         }
     )
 
@@ -76,11 +72,8 @@ def criar_categoria(
     db: Session = Depends(get_db),
     admin=Depends(get_admin)
 ):
-
-    # Remove espaços desnecessários
     nome = nome.strip()
 
-    # Não permite nome vazio
     if not nome:
         return templates.TemplateResponse(
             request,
@@ -88,13 +81,13 @@ def criar_categoria(
             {
                 "request": request,
                 "usuario": admin,
-                "categoria": None,
+                "editando": None,
+                "valores": {"nome": nome},
                 "erro": "Digite o nome da categoria."
             },
             status_code=400
         )
 
-    # Verifica se já existe
     categoria_existente = (
         db.query(Categoria)
         .filter(Categoria.nome.ilike(nome))
@@ -108,31 +101,23 @@ def criar_categoria(
             {
                 "request": request,
                 "usuario": admin,
-                "categoria": None,
-                "erro": "Essa categoria já está cadastrada.",
-                "nome": nome
+                "editando": None,
+                "valores": {"nome": nome},
+                "erro": "Essa categoria já está cadastrada."
             },
             status_code=400
         )
 
-    # Cria categoria ATIVA
-    categoria = Categoria(
-        nome=nome,
-        ativo=True
-    )
-
+    categoria = Categoria(nome=nome, ativo=True)
     db.add(categoria)
     db.commit()
-    db.refresh(categoria)
 
-    return RedirectResponse(
-        url="/categorias?criado=ok",
-        status_code=303
-    )
+    return RedirectResponse(url="/categorias?criado=ok", status_code=303)
 
 
 # ============================================================
-# FORMULÁRIO EDITAR
+# FORMULÁRIO EDITAR CATEGORIA
+# IMPORTANTE: o template form.html usa a variável "editando".
 # ============================================================
 
 @router.get("/{categoria_id}/editar", response_class=HTMLResponse)
@@ -142,18 +127,10 @@ def form_editar_categoria(
     db: Session = Depends(get_db),
     admin=Depends(get_admin)
 ):
-
-    categoria = (
-        db.query(Categoria)
-        .filter(Categoria.id == categoria_id)
-        .first()
-    )
+    categoria = buscar_categoria(db, categoria_id)
 
     if not categoria:
-        return RedirectResponse(
-            url="/categorias",
-            status_code=303
-        )
+        return RedirectResponse(url="/categorias?erro=nao_encontrada", status_code=303)
 
     return templates.TemplateResponse(
         request,
@@ -161,13 +138,14 @@ def form_editar_categoria(
         {
             "request": request,
             "usuario": admin,
-            "categoria": categoria
+            "editando": categoria,
+            "valores": {}
         }
     )
 
 
 # ============================================================
-# EDITAR CATEGORIA
+# SALVAR EDIÇÃO
 # ============================================================
 
 @router.post("/{categoria_id}/editar")
@@ -178,20 +156,11 @@ def editar_categoria(
     db: Session = Depends(get_db),
     admin=Depends(get_admin)
 ):
-
     nome = nome.strip()
-
-    categoria = (
-        db.query(Categoria)
-        .filter(Categoria.id == categoria_id)
-        .first()
-    )
+    categoria = buscar_categoria(db, categoria_id)
 
     if not categoria:
-        return RedirectResponse(
-            url="/categorias",
-            status_code=303
-        )
+        return RedirectResponse(url="/categorias?erro=nao_encontrada", status_code=303)
 
     if not nome:
         return templates.TemplateResponse(
@@ -200,13 +169,13 @@ def editar_categoria(
             {
                 "request": request,
                 "usuario": admin,
-                "categoria": categoria,
+                "editando": categoria,
+                "valores": {"nome": nome},
                 "erro": "Digite o nome da categoria."
             },
             status_code=400
         )
 
-    # Verifica duplicidade ignorando a própria categoria
     outra_categoria = (
         db.query(Categoria)
         .filter(
@@ -223,63 +192,71 @@ def editar_categoria(
             {
                 "request": request,
                 "usuario": admin,
-                "categoria": categoria,
+                "editando": categoria,
+                "valores": {"nome": nome},
                 "erro": "Já existe outra categoria com esse nome."
             },
             status_code=400
         )
 
     categoria.nome = nome
-
     db.commit()
 
-    return RedirectResponse(
-        url="/categorias?editado=ok",
-        status_code=303
-    )
+    return RedirectResponse(url="/categorias?editado=ok", status_code=303)
 
 
 # ============================================================
-# ATIVAR / DESATIVAR
+# ATIVAR / DESATIVAR CATEGORIA
 # ============================================================
 
 @router.post("/{categoria_id}/toggle-ativo")
 def toggle_categoria(
     categoria_id: int,
-    request: Request,
     db: Session = Depends(get_db),
     admin=Depends(get_admin)
 ):
-
-    categoria = (
-        db.query(Categoria)
-        .filter(Categoria.id == categoria_id)
-        .first()
-    )
+    categoria = buscar_categoria(db, categoria_id)
 
     if not categoria:
-        return RedirectResponse(
-            url="/categorias",
-            status_code=303
-        )
+        return RedirectResponse(url="/categorias?erro=nao_encontrada", status_code=303)
 
-    # Se está ativa, verifica se possui produtos vinculados
-    if categoria.ativo:
+    # Mantém a regra atual: não desativa categoria com produtos vinculados.
+    if categoria.ativo and categoria.produtos:
+        return RedirectResponse(url="/categorias?erro=vinculo", status_code=303)
 
-        if categoria.produtos:
-            return RedirectResponse(
-                url="/categorias?erro=vinculo",
-                status_code=303
-            )
-
-        categoria.ativo = False
-
-    else:
-        categoria.ativo = True
-
+    categoria.ativo = not categoria.ativo
     db.commit()
 
-    return RedirectResponse(
-        url="/categorias",
-        status_code=303
+    return RedirectResponse(url="/categorias", status_code=303)
+
+
+# ============================================================
+# EXCLUIR CATEGORIA
+# Só permite excluir quando não existem produtos vinculados.
+# Isso evita apagar ou deixar produtos sem categoria.
+# ============================================================
+
+@router.post("/{categoria_id}/excluir")
+def excluir_categoria(
+    categoria_id: int,
+    db: Session = Depends(get_db),
+    admin=Depends(get_admin)
+):
+    categoria = buscar_categoria(db, categoria_id)
+
+    if not categoria:
+        return RedirectResponse(url="/categorias?erro=nao_encontrada", status_code=303)
+
+    produtos_vinculados = (
+        db.query(Produto)
+        .filter(Produto.categoria_id == categoria_id)
+        .count()
     )
+
+    if produtos_vinculados > 0:
+        return RedirectResponse(url="/categorias?erro=excluir_vinculo", status_code=303)
+
+    db.delete(categoria)
+    db.commit()
+
+    return RedirectResponse(url="/categorias?excluido=ok", status_code=303)
