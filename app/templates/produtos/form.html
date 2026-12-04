@@ -181,6 +181,13 @@
     </div>
 
 
+    {% if erro %}
+    <div role="alert" class="mb-6 rounded-xl border border-red-500/30 bg-red-500/10 px-5 py-4 text-sm text-red-200">
+        <strong class="block mb-1">Não foi possível concluir o cadastro.</strong>
+        {{ erro }}
+    </div>
+    {% endif %}
+
     <!-- FORM -->
 
     <form
@@ -274,17 +281,18 @@
                         </span>
 
                         <input
-                            type="number"
+                            type="text"
                             name="preco"
-                            step="0.01"
-                            min="0"
+                            inputmode="decimal"
+                            autocomplete="off"
                             required
                             value="{{ editando.preco if editando else valores.get('preco','') }}"
-                            placeholder="199.90"
+                            placeholder="199,90"
                             class="input-box w-full rounded-xl pl-12 pr-4 py-4 text-sm text-white"
                         >
 
                     </div>
+                    <p class="text-[10px] text-gray-600 mt-2">Você pode usar vírgula ou ponto. Exemplo: 199,90.</p>
 
                 </div>
 
@@ -324,7 +332,7 @@
                         class="input-box w-full rounded-xl px-4 py-4 text-sm"
                     >
 
-                        <option value="0">
+                        <option value="" {% if not editando and not valores.get('categoria_id') %}selected{% endif %}>
                             Selecione uma categoria
                         </option>
 

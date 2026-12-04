@@ -1,6 +1,8 @@
 import importlib
 import os
 from pathlib import Path
+from collections import defaultdict
+from datetime import date, datetime, time
 
 from fastapi import Depends, FastAPI, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
@@ -109,10 +111,11 @@ app.add_middleware(
 # ============================================================
 
 BANCO_DISPONIVEL = False
+get_db = None
 modelos_carregados = []
 
 try:
-    from app.database import Base, engine
+    from app.database import Base, engine, get_db
 
     MODELOS = [
         "app.models.usuarios",
@@ -192,20 +195,158 @@ except Exception as erro:
 
 
 # ============================================================
-# ROTA PRINCIPAL
+# DADOS DO PAINEL DE GRÁFICOS
 # ============================================================
 
-if AUTH_DISPONIVEL:
+def montar_dados_dashboard(db):
+    """Monta indicadores e gráficos usando somente registros reais do banco."""
+    from sqlalchemy.orm import selectinload
+    from app.models.venda import Venda
+    from app.models.produto import Produto
+
+    hoje = date.today()
+    indice_mes_atual = hoje.year * 12 + (hoje.month - 1)
+    meses = []
+    nomes_meses = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"]
+    for deslocamento in range(5, -1, -1):
+        indice = indice_mes_atual - deslocamento
+        ano = indice // 12
+        mes = indice % 12 + 1
+        meses.append({"ano": ano, "mes": mes, "label": nomes_meses[mes - 1], "valor": 0.0})
+
+    primeiro = meses[0]
+    inicio_periodo = datetime.combine(date(primeiro["ano"], primeiro["mes"], 1), time.min)
+    vendas = (
+        db.query(Venda)
+        .options(selectinload(Venda.pagamentos), selectinload(Venda.itens))
+        .filter(Venda.criado_em >= inicio_periodo)
+        .order_by(Venda.criado_em.asc())
+        .all()
+    )
+
+    mes_por_chave = {(item["ano"], item["mes"]): item for item in meses}
+    faturamento_periodo = 0.0
+    pagamentos_por_forma = defaultdict(float)
+    pagamentos_nao_registrados = 0.0
+    unidades_por_produto = defaultdict(int)
+
+    nomes_formas = {
+        "dinheiro": "Dinheiro",
+        "pix": "PIX",
+        "debito": "Cartão de débito",
+        "credito": "Cartão de crédito",
+    }
+
+    for venda in vendas:
+        total_venda = float(venda.total_liquido or 0)
+        faturamento_periodo += total_venda
+        criado_em = venda.criado_em
+        if criado_em:
+            chave = (criado_em.year, criado_em.month)
+            if chave in mes_por_chave:
+                mes_por_chave[chave]["valor"] += total_venda
+
+        total_pagamentos = 0.0
+        pagamentos = list(venda.pagamentos or [])
+        for pagamento in pagamentos:
+            valor = max(0.0, float(pagamento.valor or 0))
+            forma = (pagamento.forma_pagamento or "").strip().lower()
+            rotulo = nomes_formas.get(forma, "Outra forma")
+            pagamentos_por_forma[rotulo] += valor
+            total_pagamentos += valor
+
+        restante_nao_identificado = max(0.0, total_venda - total_pagamentos)
+        if not pagamentos or restante_nao_identificado > 0.009:
+            pagamentos_por_forma["Não informado"] += restante_nao_identificado if pagamentos else total_venda
+            pagamentos_nao_registrados += restante_nao_identificado if pagamentos else total_venda
+
+        for item in (venda.itens or []):
+            nome = (item.produto_nome or "Produto sem nome").strip()
+            unidades_por_produto[nome] += max(0, int(item.quantidade or 0))
+
+    quantidade_vendas = len(vendas)
+    ticket_medio = faturamento_periodo / quantidade_vendas if quantidade_vendas else 0.0
+    maior_faturamento_mensal = max((item["valor"] for item in meses), default=0.0)
+    meses_vendas = [
+        {
+            **item,
+            "percentual": round((item["valor"] / maior_faturamento_mensal) * 100, 1) if maior_faturamento_mensal else 0,
+        }
+        for item in meses
+    ]
+
+    cores_pagamento = {
+        "Dinheiro": "#c8ff1a",
+        "PIX": "#7ec8ff",
+        "Cartão de débito": "#b79cff",
+        "Cartão de crédito": "#ffad73",
+        "Outra forma": "#65d6b2",
+        "Não informado": "#777777",
+    }
+    total_pagamentos_grafico = sum(pagamentos_por_forma.values())
+    pagamentos_grafico = []
+    for label, valor in sorted(pagamentos_por_forma.items(), key=lambda par: par[1], reverse=True):
+        if valor <= 0:
+            continue
+        pagamentos_grafico.append({
+            "label": label,
+            "valor": valor,
+            "percentual": round((valor / total_pagamentos_grafico) * 100, 1) if total_pagamentos_grafico else 0,
+            "cor": cores_pagamento.get(label, "#65d6b2"),
+        })
+
+    produtos_ordenados = sorted(unidades_por_produto.items(), key=lambda par: par[1], reverse=True)[:5]
+    maior_quantidade = max((quantidade for _, quantidade in produtos_ordenados), default=0)
+    produtos_mais_vendidos = [
+        {"nome": nome, "quantidade": quantidade, "percentual": round((quantidade / maior_quantidade) * 100, 1) if maior_quantidade else 0}
+        for nome, quantidade in produtos_ordenados
+    ]
+
+    produtos_ativos_lista = db.query(Produto).filter(Produto.ativo.is_(True)).all()
+    produtos_ativos = len(produtos_ativos_lista)
+    estoque_zerado = sum(1 for produto in produtos_ativos_lista if int(produto.estoque_atual or 0) <= 0)
+    estoque_baixo = sum(1 for produto in produtos_ativos_lista if 0 < int(produto.estoque_atual or 0) <= 10)
+    estoque_disponivel = sum(1 for produto in produtos_ativos_lista if int(produto.estoque_atual or 0) > 10)
+
+    def percentual_estoque(valor):
+        return round((valor / produtos_ativos) * 100, 1) if produtos_ativos else 0
+
+    return {
+        "faturamento_periodo": faturamento_periodo,
+        "quantidade_vendas": quantidade_vendas,
+        "ticket_medio": ticket_medio,
+        "produtos_ativos": produtos_ativos,
+        "meses_vendas": meses_vendas,
+        "pagamentos_grafico": pagamentos_grafico,
+        "pagamentos_nao_registrados": pagamentos_nao_registrados,
+        "produtos_mais_vendidos": produtos_mais_vendidos,
+        "estoque_disponivel": estoque_disponivel,
+        "estoque_baixo": estoque_baixo,
+        "estoque_zerado": estoque_zerado,
+        "estoque_normal_pct": percentual_estoque(estoque_disponivel),
+        "estoque_baixo_pct": percentual_estoque(estoque_baixo),
+        "estoque_zerado_pct": percentual_estoque(estoque_zerado),
+    }
+
+
+# ============================================================
+# ROTA PRINCIPAL: O ANTIGO PAINEL DE ATALHOS FOI SUBSTITUÍDO
+# PELO PAINEL DE GRÁFICOS.
+# ============================================================
+
+if AUTH_DISPONIVEL and get_db:
 
     @app.get("/", response_class=HTMLResponse, include_in_schema=False)
-    def inicio(request: Request, usuario=Depends(get_usuario_opcional)):
+    def inicio(request: Request, usuario=Depends(get_usuario_opcional), db=Depends(get_db)):
         if not usuario:
             return RedirectResponse(url="/auth/login", status_code=303)
 
+        contexto = {"request": request, "usuario": usuario}
+        contexto.update(montar_dados_dashboard(db))
         return templates.TemplateResponse(
             request=request,
             name="dashboard.html",
-            context={"request": request, "usuario": usuario},
+            context=contexto,
         )
 
 else:
@@ -216,34 +357,27 @@ else:
 
 
 # ============================================================
-# ROTA DASHBOARD DE RESERVA
-# Só é criada se nenhum controller já tiver registrado /dashboard.
+# ROTA /dashboard COM O MESMO PAINEL DE GRÁFICOS
 # ============================================================
 
 def dashboard_ja_existe() -> bool:
     return any(getattr(rota, "path", None) == "/dashboard" for rota in app.routes)
 
 
-if not dashboard_ja_existe():
-    if AUTH_DISPONIVEL:
+if not dashboard_ja_existe() and AUTH_DISPONIVEL and get_db:
 
-        @app.get("/dashboard", response_class=HTMLResponse, include_in_schema=False)
-        def dashboard_fallback(request: Request, usuario=Depends(get_usuario_opcional)):
-            if not usuario:
-                return RedirectResponse(url="/auth/login", status_code=303)
-
-            return templates.TemplateResponse(
-                request=request,
-                name="dashboard.html",
-                context={"request": request, "usuario": usuario},
-            )
-
-    else:
-
-        @app.get("/dashboard", include_in_schema=False)
-        def dashboard_fallback_sem_auth():
+    @app.get("/dashboard", response_class=HTMLResponse, include_in_schema=False)
+    def dashboard_fallback(request: Request, usuario=Depends(get_usuario_opcional), db=Depends(get_db)):
+        if not usuario:
             return RedirectResponse(url="/auth/login", status_code=303)
 
+        contexto = {"request": request, "usuario": usuario}
+        contexto.update(montar_dados_dashboard(db))
+        return templates.TemplateResponse(
+            request=request,
+            name="dashboard.html",
+            context=contexto,
+        )
 
 # ============================================================
 # FAVICON E HEALTH CHECK

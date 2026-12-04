@@ -1,967 +1,240 @@
 <!DOCTYPE html>
-<html lang="pt-br">
-
+<html lang="pt-BR">
 <head>
-
     <meta charset="UTF-8">
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
-    <title>Dashboard | M&J Store</title>
-
-
-    <!-- FONTES -->
-
-    <link
-        href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@400;500;600;700;800;900&display=swap"
-        rel="stylesheet"
-    >
-
-
-    <!-- NAVBAR -->
-
-    <link
-        rel="stylesheet"
-        href="/static/css/navbar.css"
-    >
-
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gráficos | M&J Store</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/navbar.css">
     <style>
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Montserrat', sans-serif;
-        }
-
-
-        /* =====================================================
-           CORES DO TEMA
-        ===================================================== */
-
-        :root {
-
-            --verde: #d2ff1f;
-            --verde-hover: #beee16;
-
-            --fundo: #060606;
-            --fundo-header: #000000;
-            --fundo-card: #0d0d0d;
-
-            --texto: #ffffff;
-            --texto-secundario: #666666;
-
-            --borda: #1a1a1a;
-            --borda-header: #141414;
-            --borda-botao: #262626;
-        }
-
-
-        /* =====================================================
-           BODY
-        ===================================================== */
-
-        body {
-
-            background: var(--fundo);
-
-            color: var(--texto);
-
-            min-height: 100vh;
-
-            display: flex;
-
-            flex-direction: column;
-
-            transition:
-                background 0.35s ease,
-                color 0.35s ease;
-        }
-
-
-        /* =====================================================
-           BARRA VERDE LATERAL
-        ===================================================== */
-
-        body::before {
-
-            content: '';
-
-            position: fixed;
-
-            left: 0;
-            top: 0;
-
-            width: 5px;
-            height: 100%;
-
-            background: var(--verde);
-
-            z-index: 10;
-        }
-
-
-        /* =====================================================
-           HEADER
-        ===================================================== */
-
-        header {
-
-            display: flex;
-
-            justify-content: space-between;
-
-            align-items: center;
-
-            padding: 25px 5%;
-
-            background-color: var(--fundo-header);
-
-            border-bottom:
-                1px solid var(--borda-header);
-
-            transition:
-                background-color 0.35s ease,
-                border-color 0.35s ease;
-        }
-
-
-        /* =====================================================
-           LOGO
-        ===================================================== */
-
-        .logo-container {
-
-            display: flex;
-
-            align-items: baseline;
-
-            text-decoration: none;
-
-            color: var(--texto);
-
-            transition:
-                color 0.35s ease;
-        }
-
-
-        .logo-main {
-
-            font-family: 'Anton', sans-serif;
-
-            font-size: 32px;
-
-            letter-spacing: 1px;
-
-            text-transform: uppercase;
-        }
-
-
-        .logo-sub {
-
-            color: var(--verde);
-
-            font-size: 11px;
-
-            font-weight: 900;
-
-            margin-left: 4px;
-
-            letter-spacing: 1px;
-        }
-
-
-        /* =====================================================
-           LOGOUT
-        ===================================================== */
-
-        .btn-logout {
-
-            text-decoration: none;
-
-            color: var(--texto);
-
-            border:
-                1px solid var(--borda-botao);
-
-            padding: 12px 28px;
-
-            font-size: 12px;
-
-            font-weight: 700;
-
-            text-transform: uppercase;
-
-            letter-spacing: 1px;
-
-            transition:
-                all 0.3s ease;
-        }
-
-
-        .btn-logout:hover {
-
-            background: var(--texto);
-
-            color: var(--fundo);
-
-            border-color: var(--texto);
-        }
-
-
-        /* =====================================================
-           CONTAINER
-        ===================================================== */
-
-        .container {
-
-            max-width: 1200px;
-
-            width: 100%;
-
-            margin: 0 auto;
-
-            padding: 60px 5%;
-
-            flex: 1;
-        }
-
-
-        /* =====================================================
-           TEXTO DE BOAS-VINDAS
-        ===================================================== */
-
-        .tag-bem-vindo {
-
-            color: var(--verde);
-
-            font-size: 11px;
-
-            font-weight: 900;
-
-            letter-spacing: 3px;
-
-            text-transform: uppercase;
-
-            display: inline-block;
-        }
-
-
-        .titulo-usuario {
-
-            font-family: 'Anton', sans-serif;
-
-            font-size:
-                clamp(38px, 6vw, 60px);
-
-            margin-top: 10px;
-
-            margin-bottom: 40px;
-
-            text-transform: uppercase;
-
-            letter-spacing: 1px;
-
-            line-height: 1.1;
-        }
-
-
-        /* =====================================================
-           GRID
-        ===================================================== */
-
-        .dashboard-grid {
-
-            display: grid;
-
-            grid-template-columns:
-                repeat(
-                    auto-fit,
-                    minmax(320px, 1fr)
-                );
-
-            gap: 30px;
-
-            align-items: start;
-        }
-
-
-        /* =====================================================
-           CARD PERFIL
-        ===================================================== */
-
-        .profile-card {
-
-            background:
-                var(--fundo-card);
-
-            border:
-                1px solid var(--borda);
-
-            padding: 40px;
-
-            transition:
-                background 0.35s ease,
-                border-color 0.35s ease,
-                box-shadow 0.35s ease;
-        }
-
-
-        .info-grupo {
-
-            margin-bottom: 30px;
-        }
-
-
-        .info-grupo:last-child {
-
-            margin-bottom: 0;
-        }
-
-
-        .info-label {
-
-            color:
-                var(--texto-secundario);
-
-            font-size: 11px;
-
-            font-weight: 700;
-
-            text-transform: uppercase;
-
-            margin-bottom: 8px;
-
-            display: block;
-
-            letter-spacing: 1px;
-
-            transition:
-                color 0.35s ease;
-        }
-
-
-        .info-valor {
-
-            font-size: 20px;
-
-            font-weight: 600;
-
-            letter-spacing: -0.5px;
-
-            word-break: break-word;
-        }
-
-
-        /* =====================================================
-           BADGE
-        ===================================================== */
-
-        .role-badge {
-
-            background:
-                var(--verde);
-
-            color: #000;
-
-            padding: 6px 16px;
-
-            display: inline-block;
-
-            font-size: 11px;
-
-            font-weight: 900;
-
-            text-transform: uppercase;
-
-            letter-spacing: 1.5px;
-
-            margin-top: 4px;
-        }
-
-
-        .role-badge.admin-role {
-
-            background:
-                #ffffff;
-
-            color: #000000;
-        }
-
-
-        /* =====================================================
-           MENU
-        ===================================================== */
-
-        .panel-menu {
-
-            display: flex;
-
-            flex-direction: column;
-
-            gap: 15px;
-        }
-
-
-        /* =====================================================
-           BOTÃO PRINCIPAL
-        ===================================================== */
-
-        .btn-action {
-
-            display: block;
-
-            text-align: center;
-
-            background:
-                var(--verde);
-
-            color: #000;
-
-            padding: 18px 30px;
-
-            text-decoration: none;
-
-            font-size: 13px;
-
-            font-weight: 900;
-
-            text-transform: uppercase;
-
-            letter-spacing: 1px;
-
-            transition:
-                all 0.2s ease;
-        }
-
-
-        .btn-action:hover {
-
-            background:
-                var(--verde-hover);
-
-            color: #000;
-
-            transform:
-                translateY(-2px);
-
-            box-shadow:
-                0 5px 15px
-                rgba(210, 255, 31, 0.15);
-        }
-
-
-        /* =====================================================
-           BOTÕES SECUNDÁRIOS
-        ===================================================== */
-
-        .btn-action-secondary {
-
-            display: block;
-
-            text-align: center;
-
-            background:
-                transparent;
-
-            color:
-                var(--texto);
-
-            border:
-                1px solid var(--borda-botao);
-
-            padding: 18px 30px;
-
-            text-decoration: none;
-
-            font-size: 13px;
-
-            font-weight: 800;
-
-            text-transform: uppercase;
-
-            letter-spacing: 1px;
-
-            transition:
-                all 0.2s ease;
-        }
-
-
-        .btn-action-secondary:hover {
-
-            border-color:
-                var(--texto);
-
-            color:
-                var(--texto);
-
-            transform:
-                translateY(-2px);
-        }
-
-
-        /* =====================================================
-           FOOTER
-        ===================================================== */
-
-        footer {
-
-            text-align: center;
-
-            color: #444;
-
-            font-size: 12px;
-
-            font-weight: 600;
-
-            letter-spacing: 1px;
-
-            padding: 40px;
-
-            border-top:
-                1px solid var(--borda-header);
-
-            margin-top: auto;
-
-            text-transform: uppercase;
-
-            transition:
-                color 0.35s ease,
-                border-color 0.35s ease;
-        }
-
-
-        /* =====================================================
-           TEMA CLARO
-        ===================================================== */
-
-        body.light-theme {
-
-            --fundo: #eef1f4;
-            --fundo-header: #ffffff;
-            --fundo-card: #ffffff;
-
-            --texto: #202428;
-            --texto-secundario: #6c757d;
-
-            --borda: #dfe3e8;
-            --borda-header: #dfe3e8;
-            --borda-botao: #cfd4da;
-
-            background:
-                var(--fundo);
-
-            color:
-                var(--texto);
-        }
-
-
-        body.light-theme::before {
-
-            background:
-                #b8ed18;
-        }
-
-
-        body.light-theme header {
-
-            background:
-                #ffffff;
-
-            border-bottom-color:
-                #dfe3e8;
-        }
-
-
-        body.light-theme .logo-container {
-
-            color:
-                #202428;
-        }
-
-
-        body.light-theme .btn-logout {
-
-            color:
-                #202428;
-
-            border-color:
-                #cfd4da;
-        }
-
-
-        body.light-theme .btn-logout:hover {
-
-            background:
-                #202428;
-
-            color:
-                #ffffff;
-
-            border-color:
-                #202428;
-        }
-
-
-        body.light-theme .tag-bem-vindo {
-
-            color:
-                #789d00;
-        }
-
-
-        body.light-theme .profile-card {
-
-            box-shadow:
-                0 10px 30px
-                rgba(0, 0, 0, 0.06);
-        }
-
-
-        body.light-theme .btn-action-secondary {
-
-            color:
-                #202428;
-
-            border-color:
-                #cfd4da;
-        }
-
-
-        body.light-theme .btn-action-secondary:hover {
-
-            color:
-                #202428;
-
-            border-color:
-                #202428;
-        }
-
-
-        body.light-theme footer {
-
-            color:
-                #6c757d;
-
-            border-top-color:
-                #dfe3e8;
-        }
-
-
-        /* =====================================================
-           RESPONSIVO
-        ===================================================== */
-
-        @media (max-width: 700px) {
-
-            header {
-
-                padding:
-                    20px 5%;
-            }
-
-
-            .container {
-
-                padding:
-                    40px 6%;
-            }
-
-
-            .dashboard-grid {
-
-                grid-template-columns:
-                    1fr;
-            }
-
-
-            .profile-card {
-
-                padding:
-                    30px;
-            }
-
-        }
-
-
-        @media (max-width: 500px) {
-
-            .logo-main {
-
-                font-size: 26px;
-            }
-
-
-            .logo-sub {
-
-                font-size: 9px;
-            }
-
-
-            .btn-logout {
-
-                padding:
-                    10px 16px;
-
-                font-size: 10px;
-            }
-
-
-            .container {
-
-                padding:
-                    35px 20px;
-            }
-
-
-            .profile-card {
-
-                padding:
-                    25px;
-            }
-
-
-            .btn-action,
-            .btn-action-secondary {
-
-                padding:
-                    16px 20px;
-
-                font-size: 11px;
-            }
-
-        }
-
+        * { box-sizing: border-box; }
+        body { margin: 0; background: #080808; color: #f5f5f5; font-family: 'Montserrat', sans-serif; }
+        .analytics-main { width: min(1480px, calc(100% - 56px)); margin: 0 auto; padding: 42px 0 64px; }
+        .page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 28px; }
+        .eyebrow { color: #c8ff1a; font-size: 10px; font-weight: 900; letter-spacing: .22em; text-transform: uppercase; margin: 0 0 10px; }
+        h1 { margin: 0; font-size: clamp(27px, 3vw, 38px); line-height: 1.12; font-weight: 900; letter-spacing: -.045em; }
+        .page-description { margin: 9px 0 0; color: #8b8b8b; font-size: 13px; line-height: 1.6; }
+        .period-pill { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; border: 1px solid #303030; border-radius: 30px; padding: 10px 14px; color: #c9c9c9; background: #111; font-size: 11px; font-weight: 700; }
+        .period-pill::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #c8ff1a; box-shadow: 0 0 12px #c8ff1a88; }
+        .stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px; }
+        .stat-card, .chart-card { border: 1px solid #252525; background: linear-gradient(145deg, #121212, #0d0d0d); border-radius: 12px; }
+        .stat-card { min-height: 128px; padding: 20px 21px; position: relative; overflow: hidden; }
+        .stat-card::after { content: ''; position: absolute; right: -24px; top: -28px; width: 92px; height: 92px; border: 1px solid #c8ff1a17; border-radius: 50%; box-shadow: 0 0 0 12px #c8ff1a08, 0 0 0 24px #c8ff1a05; }
+        .stat-label { color: #8a8a8a; font-size: 10px; font-weight: 800; letter-spacing: .11em; text-transform: uppercase; }
+        .stat-value { display: block; margin-top: 13px; color: #f7f7f7; font-size: clamp(22px, 2.1vw, 29px); font-weight: 900; letter-spacing: -.04em; }
+        .stat-note { display: block; margin-top: 5px; color: #707070; font-size: 10px; }
+        .stat-accent { color: #c8ff1a; }
+        .charts-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr); gap: 18px; align-items: stretch; }
+        .chart-card { padding: 22px; min-width: 0; }
+        .chart-card.wide { grid-row: span 1; }
+        .chart-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; margin-bottom: 22px; }
+        .chart-heading h2 { margin: 0; font-size: 14px; font-weight: 800; letter-spacing: -.01em; }
+        .chart-heading p { margin: 6px 0 0; color: #777; font-size: 10px; line-height: 1.5; }
+        .chart-tag { color: #a7a7a7; background: #1a1a1a; border: 1px solid #303030; border-radius: 20px; padding: 6px 9px; font-size: 9px; font-weight: 800; white-space: nowrap; }
+        .monthly-chart { min-height: 248px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; align-items: end; padding: 4px 4px 0; border-bottom: 1px solid #303030; background: repeating-linear-gradient(to bottom, transparent 0, transparent 53px, #ffffff09 54px, transparent 55px); }
+        .month-column { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-width: 0; }
+        .month-value { min-height: 25px; margin-bottom: 8px; color: #a8a8a8; font-size: 9px; font-weight: 700; white-space: nowrap; }
+        .month-track { width: min(48px, 72%); height: 174px; display: flex; align-items: flex-end; overflow: hidden; border-radius: 7px 7px 2px 2px; background: #ffffff08; }
+        .month-bar { width: 100%; min-height: 2px; border-radius: 7px 7px 2px 2px; background: linear-gradient(180deg, #d9ff54 0%, #9bc900 100%); box-shadow: 0 0 18px #c8ff1a20; }
+        .month-label { margin: 11px 0 12px; color: #888; font-size: 10px; font-weight: 800; text-transform: uppercase; }
+        .chart-footnote { margin: 13px 0 0; color: #747474; font-size: 10px; line-height: 1.6; }
+        .breakdown-list { display: flex; flex-direction: column; gap: 17px; }
+        .breakdown-item { min-width: 0; }
+        .breakdown-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; font-size: 11px; }
+        .breakdown-name { color: #d5d5d5; font-weight: 700; }
+        .breakdown-value { color: #f3f3f3; font-weight: 800; white-space: nowrap; }
+        .meter { height: 8px; border-radius: 20px; background: #252525; overflow: hidden; }
+        .meter-fill { height: 100%; min-width: 0; border-radius: inherit; background: var(--bar-color, #c8ff1a); }
+        .split-bottom { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; margin-top: 18px; }
+        .rank-list { display: flex; flex-direction: column; gap: 16px; }
+        .rank-item { display: grid; grid-template-columns: 24px minmax(0, 1fr) 38px; gap: 10px; align-items: center; }
+        .rank-number { color: #6e6e6e; font-size: 10px; font-weight: 900; }
+        .rank-name { display: block; overflow: hidden; color: #d8d8d8; font-size: 10px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; margin-bottom: 7px; }
+        .rank-track { height: 6px; background: #252525; border-radius: 10px; overflow: hidden; }
+        .rank-fill { height: 100%; background: linear-gradient(90deg, #8fad15, #d2ff1f); border-radius: inherit; }
+        .rank-quantity { color: #c8ff1a; text-align: right; font-size: 11px; font-weight: 900; }
+        .stock-total { color: #c8ff1a; font-size: 24px; font-weight: 900; }
+        .stock-total-caption { margin-top: 3px; color: #777; font-size: 10px; }
+        .stock-stack { height: 12px; display: flex; margin: 22px 0 18px; overflow: hidden; border-radius: 20px; background: #252525; }
+        .stock-segment { height: 100%; min-width: 0; }
+        .stock-legend { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+        .stock-legend-item { min-width: 0; }
+        .legend-label { display: flex; align-items: center; gap: 6px; color: #8b8b8b; font-size: 9px; font-weight: 700; white-space: nowrap; }
+        .legend-dot { flex: 0 0 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--dot-color); }
+        .legend-count { display: block; margin: 7px 0 0 13px; color: #f4f4f4; font-size: 17px; font-weight: 900; }
+        .empty-message { padding: 26px 14px; border: 1px dashed #383838; border-radius: 8px; color: #828282; text-align: center; font-size: 11px; line-height: 1.7; }
+        .data-note { display: flex; gap: 9px; align-items: flex-start; margin-top: 18px; padding: 12px 14px; border: 1px solid #3b351e; border-radius: 8px; background: #18160e; color: #b6a36c; font-size: 10px; line-height: 1.6; }
+        .data-note strong { color: #e5cc7b; }
+        .page-footer { padding: 26px 0 8px; color: #555; text-align: center; font-size: 9px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+        body.light-theme { background: #f2f3f5 !important; color: #1d2228 !important; }
+        body.light-theme .stat-card, body.light-theme .chart-card { background: #fff; border-color: #e0e3e8; box-shadow: 0 8px 24px #17212b08; }
+        body.light-theme .stat-value, body.light-theme .breakdown-value, body.light-theme .legend-count { color: #20252b; }
+        body.light-theme .breakdown-name, body.light-theme .rank-name { color: #333b44; }
+        body.light-theme .meter, body.light-theme .rank-track, body.light-theme .stock-stack { background-color: #e7e9ec; }
+        body.light-theme .monthly-chart { border-bottom-color: #d7dbe0; background: repeating-linear-gradient(to bottom, transparent 0, transparent 53px, #00000009 54px, transparent 55px); }
+        body.light-theme .month-track { background: #eef0f2; }
+        body.light-theme .chart-tag { color: #555; background: #f4f5f6; border-color: #e2e5e8; }
+        body.light-theme .period-pill { color: #444; background: #fff; border-color: #ddd; }
+        body.light-theme .empty-message { border-color: #d7dce1; color: #626b75; }
+        body.light-theme .data-note { background: #fff9e8; border-color: #eadba8; color: #806b33; }
+        body.light-theme .data-note strong { color: #624d15; }
+        @media (max-width: 1050px) { .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .charts-grid { grid-template-columns: 1fr; } .split-bottom { grid-template-columns: 1fr 1fr; } }
+        @media (max-width: 650px) { .analytics-main { width: min(100% - 28px, 1480px); padding-top: 28px; } .page-heading { align-items: flex-start; flex-direction: column; } .stats-grid { gap: 10px; } .stat-card { min-height: 112px; padding: 15px; } .stat-label { font-size: 9px; } .stat-value { font-size: 21px; } .charts-grid, .split-bottom { grid-template-columns: 1fr; gap: 12px; } .chart-card { padding: 17px; } .monthly-chart { gap: 5px; } .month-track { width: 68%; height: 145px; } .month-value { font-size: 8px; } .month-label { font-size: 9px; } .stock-legend { gap: 5px; } .legend-label { font-size: 8px; } }
     </style>
-
 </head>
-
-
 <body>
-
-
-    <!-- =====================================================
-         NAVBAR
-    ===================================================== -->
-
     {% include "shared/navbar.html" %}
 
-
-    <!-- =====================================================
-         CONTEÚDO
-    ===================================================== -->
-
-    <main class="container">
-
-
-        <!-- BOAS-VINDAS -->
-
-        <span class="tag-bem-vindo">
-
-            Painel de Controle Corporativo
-
-        </span>
-
-
-        <h1 class="titulo-usuario">
-
-            Olá, {{ usuario.nome }}
-
-        </h1>
-
-
-        <!-- =================================================
-             GRID
-        ================================================= -->
-
-        <div class="dashboard-grid">
-
-
-            <!-- =================================================
-                 PERFIL
-            ================================================= -->
-
-            <div class="profile-card">
-
-
-                <div class="info-grupo">
-
-                    <span class="info-label">
-
-                        Usuário Autenticado
-
-                    </span>
-
-
-                    <span class="info-valor">
-
-                        {{ usuario.email }}
-
-                    </span>
-
-                </div>
-
-
-                <div class="info-grupo">
-
-                    <span class="info-label">
-
-                        Nível de Permissão
-
-                    </span>
-
-
-                    <span
-                        class="
-                            role-badge
-                            {% if usuario.role == 'admin' %}
-                                admin-role
-                            {% endif %}
-                        "
-                    >
-
-                        {% if usuario.role == 'admin' %}
-
-                            Administrador
-
-                        {% else %}
-
-                            Operador
-
-                        {% endif %}
-
-                    </span>
-
-                </div>
-
-
+    <main class="analytics-main">
+        <header class="page-heading">
+            <div>
+                <p class="eyebrow">M&J STORE · DESEMPENHO DA LOJA</p>
+                <h1>Gráficos<span class="stat-accent">.</span></h1>
+                <p class="page-description">Acompanhe o faturamento, as vendas, os produtos mais vendidos e a situação do estoque.</p>
             </div>
+            <span class="period-pill">Últimos 6 meses</span>
+        </header>
 
+        <section class="stats-grid" aria-label="Indicadores da loja">
+            <article class="stat-card">
+                <span class="stat-label">Faturamento no período</span>
+                <strong class="stat-value stat-accent">R$ {{ "%.2f"|format(faturamento_periodo)|replace('.', ',') }}</strong>
+                <span class="stat-note">Soma das vendas registradas</span>
+            </article>
+            <article class="stat-card">
+                <span class="stat-label">Vendas realizadas</span>
+                <strong class="stat-value">{{ quantidade_vendas }}</strong>
+                <span class="stat-note">Vendas nos últimos 6 meses</span>
+            </article>
+            <article class="stat-card">
+                <span class="stat-label">Ticket médio</span>
+                <strong class="stat-value">R$ {{ "%.2f"|format(ticket_medio)|replace('.', ',') }}</strong>
+                <span class="stat-note">Valor médio por venda</span>
+            </article>
+            <article class="stat-card">
+                <span class="stat-label">Produtos ativos</span>
+                <strong class="stat-value">{{ produtos_ativos }}</strong>
+                <span class="stat-note">Produtos disponíveis no cadastro</span>
+            </article>
+        </section>
 
-            <!-- =================================================
-                 MENU
-            ================================================= -->
-
-            <div class="panel-menu">
-
-
-                <!-- PDV -->
-
-                <a
-                    href="/pdv/"
-                    class="btn-action"
-                >
-
-                    IR PARA O PDV
-
-                </a>
-
-
-                <!-- PRODUTOS -->
-
-                <a
-                    href="/produtos/"
-                    class="btn-action-secondary"
-                >
-
-                    GERENCIAR PRODUTOS
-
-                </a>
-
-            <!-- =================================================
-                     SOMENTE ADMINISTRADOR
-                ================================================= -->
-
-                {% if usuario.role == 'admin' %}
-
-
-                <!-- MOVIMENTAÇÕES / ESTOQUE -->
-
-                <a
-                    href="/movimentacoes/"
-                    class="btn-action-secondary"
-                >
-
-                    CONSULTAR ESTOQUE
-
-                </a>
-
-
-                    <!-- CLIENTES -->
-
-                    <a
-                        href="/clientes/"
-                        class="btn-action-secondary"
-                    >
-
-                        GERENCIAR CLIENTES
-
-                    </a>
-
-
-                    <!-- CATEGORIAS -->
-
-                    <a
-                        href="/categorias/"
-                        class="btn-action-secondary"
-                    >
-
-                        GERENCIAR CATEGORIAS
-
-                    </a>
-
-
-                    <!-- USUÁRIOS -->
-
-                    <a
-                        href="/usuarios/"
-                        class="btn-action-secondary"
-                    >
-
-                        CONTROLE DE USUÁRIOS
-
-                    </a>
-
-
+        <section class="charts-grid" aria-label="Gráficos de desempenho">
+            <article class="chart-card wide">
+                <div class="chart-heading">
+                    <div>
+                        <h2>Faturamento mensal</h2>
+                        <p>Comparativo do total vendido em cada mês</p>
+                    </div>
+                    <span class="chart-tag">R$ · 6 MESES</span>
+                </div>
+                {% if meses_vendas %}
+                <div class="monthly-chart" role="img" aria-label="Gráfico de faturamento mensal dos últimos seis meses">
+                    {% for mes in meses_vendas %}
+                    <div class="month-column">
+                        <span class="month-value">{% if mes.valor > 0 %}{{ "%.0f"|format(mes.valor) }}{% else %}—{% endif %}</span>
+                        <div class="month-track"><div class="month-bar" style="height: {{ mes.percentual }}%;"></div></div>
+                        <span class="month-label">{{ mes.label }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                <p class="chart-footnote">Os valores são calculados com base nas vendas efetivamente registradas no sistema.</p>
+                {% else %}
+                <div class="empty-message">Ainda não há vendas registradas nesse período para montar o gráfico.</div>
                 {% endif %}
+            </article>
 
+            <article class="chart-card">
+                <div class="chart-heading">
+                    <div>
+                        <h2>Formas de pagamento</h2>
+                        <p>Distribuição dos valores recebidos</p>
+                    </div>
+                    <span class="chart-tag">POR VALOR</span>
+                </div>
+                {% if pagamentos_grafico %}
+                <div class="breakdown-list">
+                    {% for item in pagamentos_grafico %}
+                    <div class="breakdown-item">
+                        <div class="breakdown-top">
+                            <span class="breakdown-name">{{ item.label }}</span>
+                            <strong class="breakdown-value">R$ {{ "%.2f"|format(item.valor)|replace('.', ',') }}</strong>
+                        </div>
+                        <div class="meter"><div class="meter-fill" style="width: {{ item.percentual }}%; --bar-color: {{ item.cor }};"></div></div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-message">As formas de pagamento aparecerão aqui quando houver pagamentos registrados.</div>
+                {% endif %}
+                {% if pagamentos_nao_registrados > 0 %}
+                <div class="data-note"><span>ⓘ</span><span><strong>Observação:</strong> algumas vendas antigas não possuem forma de pagamento salva. Elas aparecem como “Não informado”, sem presumir como foram pagas.</span></div>
+                {% endif %}
+            </article>
+        </section>
 
-                <!-- HISTÓRICO -->
+        <section class="split-bottom" aria-label="Produtos e estoque">
+            <article class="chart-card">
+                <div class="chart-heading">
+                    <div>
+                        <h2>Produtos mais vendidos</h2>
+                        <p>Quantidade de unidades vendidas no período</p>
+                    </div>
+                    <span class="chart-tag">TOP 5</span>
+                </div>
+                {% if produtos_mais_vendidos %}
+                <div class="rank-list">
+                    {% for item in produtos_mais_vendidos %}
+                    <div class="rank-item">
+                        <span class="rank-number">{{ "%02d"|format(loop.index) }}</span>
+                        <div>
+                            <span class="rank-name" title="{{ item.nome }}">{{ item.nome }}</span>
+                            <div class="rank-track"><div class="rank-fill" style="width: {{ item.percentual }}%;"></div></div>
+                        </div>
+                        <strong class="rank-quantity">{{ item.quantidade }}</strong>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-message">Ainda não há itens de venda registrados nesse período.</div>
+                {% endif %}
+            </article>
 
-                <a
-                    href="/pdv/historico"
-                    class="btn-action-secondary"
-                >
+            <article class="chart-card">
+                <div class="chart-heading">
+                    <div>
+                        <h2>Situação do estoque</h2>
+                        <p>Produtos ativos separados pela quantidade disponível</p>
+                    </div>
+                    <span class="chart-tag">ATUAL</span>
+                </div>
+                <strong class="stock-total">{{ produtos_ativos }}</strong>
+                <p class="stock-total-caption">produtos ativos no cadastro</p>
+                <div class="stock-stack" role="img" aria-label="{{ estoque_disponivel }} com estoque normal, {{ estoque_baixo }} com estoque baixo e {{ estoque_zerado }} sem estoque">
+                    <div class="stock-segment" style="width: {{ estoque_normal_pct }}%; background: #c8ff1a;"></div>
+                    <div class="stock-segment" style="width: {{ estoque_baixo_pct }}%; background: #e7aa43;"></div>
+                    <div class="stock-segment" style="width: {{ estoque_zerado_pct }}%; background: #e46b6b;"></div>
+                </div>
+                <div class="stock-legend">
+                    <div class="stock-legend-item">
+                        <span class="legend-label"><i class="legend-dot" style="--dot-color:#c8ff1a"></i>Normal</span>
+                        <strong class="legend-count">{{ estoque_disponivel }}</strong>
+                    </div>
+                    <div class="stock-legend-item">
+                        <span class="legend-label"><i class="legend-dot" style="--dot-color:#e7aa43"></i>Baixo</span>
+                        <strong class="legend-count">{{ estoque_baixo }}</strong>
+                    </div>
+                    <div class="stock-legend-item">
+                        <span class="legend-label"><i class="legend-dot" style="--dot-color:#e46b6b"></i>Zerado</span>
+                        <strong class="legend-count">{{ estoque_zerado }}</strong>
+                    </div>
+                </div>
+                <p class="chart-footnote">Estoque baixo: de 1 a 10 unidades. Normal: acima de 10 unidades.</p>
+            </article>
+        </section>
 
-                    HISTÓRICO DE VENDAS
-
-                </a>
-
-
-            </div>
-
-
-        </div>
-
-
+        <footer class="page-footer">© 2026 M&J Store · Gráficos da loja</footer>
     </main>
-
-
-    <!-- =====================================================
-         FOOTER
-    ===================================================== -->
-
-    <footer>
-
-        © 2026 M&J Store — Sistema Interno
-
-    </footer>
-
-
 </body>
-
 </html>
